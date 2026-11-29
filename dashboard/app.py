@@ -75,7 +75,7 @@ CLASS_DETAILS = {
     }
 }
 
-device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+device = torch.device("cpu")  # Streamlit Cloud has no Apple MPS/GPU
 
 # ----------------- CACHED MODEL LOADING -----------------
 @st.cache_resource

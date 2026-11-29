@@ -2,8 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
-*.pt
-*.pth
+# *.pt and *.pth are now tracked (model files needed by Streamlit Cloud)
 
 # Large Dataset Directories (Avoid pushing gigabytes of images to GitHub)
 data/processed/train/
