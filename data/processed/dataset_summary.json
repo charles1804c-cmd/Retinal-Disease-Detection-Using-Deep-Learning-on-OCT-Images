@@ -1,0 +1,30 @@
+{
+  "dataset_name": "OCT2017 (Kermany et al.)",
+  "classes": [
+    "CNV",
+    "DME",
+    "DRUSEN",
+    "NORMAL"
+  ],
+  "train_counts": {
+    "CNV": 1000,
+    "DME": 1000,
+    "DRUSEN": 1000,
+    "NORMAL": 1000
+  },
+  "val_counts": {
+    "CNV": 200,
+    "DME": 200,
+    "DRUSEN": 200,
+    "NORMAL": 200
+  },
+  "test_counts": {
+    "CNV": 250,
+    "DME": 250,
+    "DRUSEN": 250,
+    "NORMAL": 250
+  },
+  "total_train": 4000,
+  "total_val": 800,
+  "total_test": 1000
+}
