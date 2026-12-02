@@ -113,8 +113,7 @@ st.sidebar.markdown("### Navigation")
 menu = st.sidebar.radio("Go to:", [
     "🔬 Live OCT Scan Classifier & Grad-CAM",
     "📊 Model Performance Benchmarks",
-    "📖 Clinical Disease Guide & Pathology",
-    "🧠 Neural Network Fundamentals"
+    "📖 Clinical Disease Guide & Pathology"
 ])
 
 st.sidebar.markdown("---")
@@ -290,18 +289,6 @@ elif menu == "📖 Clinical Disease Guide & Pathology":
                 st.markdown(f"**Pathology & Clinical Mechanism:** {d['description']}")
                 st.markdown(f"**Optical Coherence Tomography (OCT) Hallmarks:** {d['biomarkers']}")
                 st.markdown(f"**Standard Clinical Management:** {d['urgency']}")
-
-# ----------------- TAB 4: NN FUNDAMENTALS -----------------
-elif menu == "🧠 Neural Network Fundamentals":
-    st.markdown("<h2 style='color:#1E3A8A;'>🧠 Neural Network Fundamentals (Built from Scratch in NumPy)</h2>", unsafe_allow_html=True)
-    st.markdown("""
-    As required by Section 3 of the project guidelines, a 2-layer Neural Network was engineered from scratch in **pure NumPy** 
-    to demonstrate forward propagation, analytical derivatives, cross-entropy loss, and backpropagation across activation functions:
-    - **ReLU:** $f(z) = \max(0, z)$ with derivative $f'(z) = 1 \text{ if } z > 0 \text{ else } 0$
-    - **Sigmoid:** $\sigma(z) = \frac{1}{1 + e^{-z}}$ with derivative $\sigma'(z) = \sigma(z)(1 - \sigma(z))$
-    - **Tanh:** $\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}$ with derivative $\tanh'(z) = 1 - \tanh^2(z)$
-    """)
-    st.image(str(FIG_DIR / "04_nn_fundamentals_activation_loss.png"), caption="NumPy Neural Network: Activation Curves & Loss Convergence Comparison", use_container_width=True)
 
 st.markdown("---")
 st.markdown("<div style='text-align: center; color: #888;'>Retinal Disease Detection Using Deep Learning on OCT Images | GUVI & HCL Capstone Project</div>", unsafe_allow_html=True)
