@@ -68,6 +68,61 @@ All models were evaluated on the **official unseen OCT2017 test set** (1,000 ima
 
 ---
 
+## 🧠 Technical Deep Dive (Quick Reference)
+
+### 1. Dataset & Preprocessing (`src/download_data.py`, `src/train_models.py`)
+* **Source:** Official **OCT2017 (Kermany et al.)** dataset streamed from Hugging Face (`zacharielegault/Kermany2017-OCT`).
+* **Balanced Splits (5,800 total images, zero data leakage):**
+  * **Train:** 4,000 images (1,000 per class) — used to update model weights.
+  * **Validation:** 800 images (200 per class) — evaluated after every epoch to save the best checkpoint.
+  * **Test:** 1,000 official unseen images (250 per class) — evaluated once for final metrics.
+* **Image Preprocessing:**
+  * Resized to **`224 × 224`** pixels and converted to PyTorch tensors (`batch_size = 32`).
+  * Normalized using standard ImageNet statistics (`mean = [0.485, 0.456, 0.406]`, `std = [0.229, 0.224, 0.225]`).
+* **Data Augmentation (Training split only, to prevent overfitting):**
+  * `RandomHorizontalFlip()`
+  * `RandomRotation(12)` (±12° rotation)
+  * `ColorJitter(brightness=0.15, contrast=0.15)`
+
+### 2. Activation Functions & Loss Functions (`src/nn_fundamentals.py`, `src/train_models.py`)
+* **Activation Functions:**
+  * **ReLU** (`f(z) = max(0, z)`): Used in all hidden convolutional and linear layers (`CustomCNN` and pretrained backbones). Solves the vanishing gradient problem and speeds up convergence by zeroing out negative values.
+  * **Sigmoid** (`1 / (1 + e^-z)`): Implemented from scratch in NumPy (`src/nn_fundamentals.py`) to demonstrate binary probability mapping (0 to 1) and compare gradient saturation against ReLU.
+  * **Tanh** (`(e^z - e^-z) / (e^z + e^-z)`): Implemented from scratch in NumPy (`src/nn_fundamentals.py`) for zero-centered (-1 to +1) activation comparison.
+  * **Softmax:** Converts the final 4 raw class logits into probabilities summing to `1.0` (used at inference in `dashboard/app.py` and `src/gradcam.py` for confidence scores).
+* **Loss Function:**
+  * **`nn.CrossEntropyLoss()`**: Standard multi-class classification loss (internally combines `LogSoftmax` + `NLLLoss`). Penalizes confident wrong predictions and guides backpropagation across the 4 classes (`CNV`, `DME`, `DRUSEN`, `NORMAL`).
+
+### 3. Model Architectures (`src/models_def.py`)
+* **Custom CNN (Built from Scratch):**
+  * **4 Convolutional Blocks:** `Conv2d(3→32→64→128→256, kernel=3×3, padding=1)` → `BatchNorm2d` → `ReLU` → `MaxPool2d(2×2)`
+  * **Head:** `AdaptiveAvgPool2d((1, 1))` → `Flatten` → `Linear(256, 128)` → `ReLU` → `Dropout(0.4)` → `Linear(128, 4)`
+* **Transfer Learning Models (Pretrained on ImageNet, custom 4-class head):**
+  * **ResNet18:** Uses residual skip connections; replaced `model.fc` with `Dropout(0.3)` + `Linear(in_features, 4)`.
+  * **MobileNetV2:** Uses depthwise separable convolutions for speed; replaced `model.classifier[1]` with `Dropout(0.3)` + `Linear(in_features, 4)`.
+  * **DenseNet121 (Champion):** Concatenates feature maps from all prior layers; replaced `model.classifier` with `Dropout(0.3)` + `Linear(in_features, 4)`.
+
+### 4. Training & Optimization Setup (`src/train_models.py`)
+* **Hardware:** Trained locally on Apple Silicon GPU (`mps`), with automatic `cpu` fallback (Streamlit Cloud inference runs on `cpu`).
+* **Optimizer:** **`AdamW`** with L2 regularization (`weight_decay = 1e-4`).
+* **LR Scheduler:** **`CosineAnnealingLR`** (`T_max = epochs`) — smoothly decays the learning rate toward 0 over training.
+* **Per-Model Training Schedule & Checkpointing:**
+  * `custom_cnn`: **5 epochs**, `lr = 1e-3`
+  * `resnet18`: **4 epochs**, `lr = 3e-4`
+  * `mobilenet_v2`: **4 epochs**, `lr = 3e-4`
+  * `densenet121`: **3 epochs**, `lr = 2e-4`
+  * **Best Checkpoint Saving:** Only overwrites `models/<model>_best.pt` when `epoch_val_acc > best_val_acc`, preventing late-epoch overfitting.
+
+### 5. Explainable AI — Grad-CAM (`src/gradcam.py`)
+* **Target Layer (DenseNet121):** `model.features.denseblock4.denselayer16.conv2` (the final convolutional layer).
+* **How it works:**
+  1. **Forward & Backward Hooks** capture the layer's feature maps (activations) and class-specific gradients.
+  2. **Global Average Pooling** of gradients computes importance weights for each feature map channel.
+  3. **Weighted Sum + ReLU** keeps only positive evidence contributing to the predicted disease class.
+  4. **Bilinear Resize (`224 × 224`) + Jet Colormap Overlay** (`alpha = 0.45`) highlights exact retinal biomarkers (e.g., sub-retinal fluid, cystoid spaces, drusen mounds) on top of the original OCT scan.
+
+---
+
 ## 🩺 The 4 Retinal Disease Categories
 
 | Category | Full Medical Name | Key OCT Biomarkers | Clinical Urgency |
