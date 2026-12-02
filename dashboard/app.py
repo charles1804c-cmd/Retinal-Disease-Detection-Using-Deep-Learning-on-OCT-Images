@@ -233,7 +233,7 @@ elif menu == "📊 Model Performance Benchmarks":
     with k3:
         st.metric("Best Weighted F1", f"{df_bench.iloc[0]['f1_score']:.4f}")
     with k4:
-        st.metric("Test Cohort Size", "1,000 Scans (250/class)")
+        st.metric("Test Cohort Size", "1,000 Scans")
         
     st.markdown("### Architectural Benchmark Table")
     st.dataframe(df_bench, use_container_width=True)
